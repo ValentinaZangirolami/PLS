@@ -1,0 +1,315 @@
+---
+title: "Laboratorio"
+author: "Alice Giampino, Valentina Zangirolami"
+date: "13/02/2026"
+output:
+  html_document:
+    theme: united
+    highlight: tango
+---
+
+```{r setup, include=FALSE}
+knitr::opts_chunk$set(echo = TRUE)
+```
+
+# Introduzione ad R e prime analisi di un dataset
+
+### Comandi base e R come calcolatrice 
+
+In questa lezione introdurremo i principali comandi del software R. In particolare andremo a vedere come poter importare un dataset su R e come eseguire su di esso alcune analisi esplorative. In seguito vedremo come poter costruire un albero di classificazione a partire proprio da un dataset presente su R.
+
+Per prima cosa è importante introdurre i **comandi base** di R. R permette di scrivere codice con il quale eseguire delle operazioni statistiche. Si possono arrivare a creare programmi molto complessi, tuttavia R può essere utile per svolgere operazioni molto semplici (come una calcolatrice). Partiamo proprio da questo. Supponiamo di voler calcolare la somma tra 2 e 3, con R lo possiamo fare nel seguente modo: 
+
+```{r}
+2 + 3
+```
+
+**Nota**: per poter eseguire un comando su R si può fare nei seguenti modi: 
+
+* evidenziare il codice e premere su *Run* in altro a destra 
+
+* evidenziare il codice e digitare la combinazione *CTRL + Invio* 
+
+* mettere il cursore sulla riga che si vuole lanciare e premere *Run* oppure *CTRL + Invio*
+
+Possiamo con R salvare in memoria i risultati delle nostre operazioni in un oggetto e richiamarlo ogni volta che vogliamo 
+
+```{r}
+result <- 2 + 3 
+
+result
+```
+
+### Working directory 
+
+Prima di iniziare a scrivere un codice R è opportuno impostare la cartella di lavoro del progetto. Qua dentro verranno salvati tutti gli script e soprattutto potrete caricarci dentro i dataset che dovrete importare. La working directory si imposta nel seguente modo con il comando *setwd()*. Come argomento di questa funzione dovete mettere tra virgolette il percorso della cartella di riferimento che avete scelto. 
+
+```{r, eval = FALSE}
+
+setwd("G:\\Il mio Drive\\XXXVII ciclo\\PLS\\Lab\\final")
+
+```
+
+**Nota**: R non riesce a leggere i percorsi nella forma in cui vengono indicati da Windows, per esempio $\text{G:\Il mio Drive\PLS\PLS_2023\Lab}$. C'è bisogno infatti di mettere un doppio backslah $\text{\\}$ oppure di sostituirlo con un frontslash $\text{/}$. 
+
+
+### Importazione di un dataset 
+
+Supponiamo di voler importare ora il dataset **telco** reperibile al [link](https://github.com/ValentinaZangirolami/PLS/blob/main/telco_churndata_pls.csv). Una volta scaricato è importante salvarlo nella nostra working directory in modo da averlo subito a disposizione. Possiamo vedere che il nostro file è in formato *.csv*. Esistono tanti formati di dati che possono essere importati su R, per ora ci concentriamo sui *.csv*. 
+Per importare il dataset utilizziamo il comando *read.csv*. Ricordiamoci di assegnare un oggetto al nostro dataset importato, ci tornerà utile più avanti.
+
+```{r}
+telco <- read.csv(file = "telco_churndata_pls.csv", header = TRUE, sep = ",")
+```
+
+**Nota**: la funzione presenta diversi argomenti, i più importanti sono: 
+
+* *file* =  "telco_churndata_pls.csv" :  qua dovremo indicare il nome del file che contiene il dataset che vogliamo importare 
+
+* *header = TRUE*, qua stiamo dicendo che la prima riga del file deve essere interpretata come nomi delle colonne 
+
+* *sep = ","*, indica la codifica del dataset, da cosa sono separati i valori nel file? Il file *csv*, come dice la parola stessa, contiene valori separati da virgole.
+
+Quali sono le dimensioni del nostro dataset? Quali variabili contiene? Possiamo farci un'idea generale della sua struttura con il comando *str*
+
+```{r}
+str(telco)
+```
+
+Innanzitutto possiamo vedere che la prima informazione che ci viene data è il nunmero di righe e di colonne (variabili) del dataset. Abbiamo poi il nome delle variabili. Segue la tipologia della variabile: "num" indica che è numerica, "chr" che è character. E' importante sapere qual è il formato delle singole variabili per le analisi che poi vogliamo compiere. Come ultima informazione vediamo le prime righe del dataset. Un altro comando utile per avere una prima occhiata al dataset è il comando *head()*.
+
+```{r}
+head(telco)
+```
+
+**Descrizione variabili**
+
+* **ChurnLabel**: Variabile binaria che indica se il cliente ha abbandonato il servizio.
+* **Latitudine** e **Longitudine**: Latitudine e Longitudine Geografica del cliente.
+* **Gender**: Genere del cliente.
+* **Tenure**: Numero di mesi trascorsi dall’inizio del contratto del cliente.
+* **MonthlyCharges**: Addebiti mensili fatturati al cliente.
+* **TotalCharges**: Ammontare complessivo degli addebiti fatturati al cliente.
+* **CLTV**: Valore atteso del cliente nel corso dell’intera relazione commerciale.
+* **AvgMonthlyGBDownload**: Quantità media mensile di dati scaricati dal cliente, espressa in gigabyte (GB).
+* **InternetService**: Tipologia di servizio internet sottoscritto dal cliente.
+
+
+### Analisi Esplorativa
+
+Abbiamo visto alcuni strumenti che ci permettono di studiare la struttura del dataset. Ci occorre adesso andare a vedere come sono fatte le singole variabili. Vediamo innanzitutto come poter estrarre una singola variabile dal dataset (visualizzando le prime 100 osservazioni)
+
+```{r}
+telco$Tenure[1:200]
+```
+
+```{r}
+telco$ChurnLabel[1:200]
+```
+
+Per farci un'idea più sintetica di come sono fatti i nostri dati ci occorre calcolare degli indici di sintesi come la media e la mediana. Il comando *summary()* fornisce una serie di indici per la variabile scelta.
+
+```{r}
+summary(telco$Tenure)
+```
+
+Come commentiamo questi dati? In media la lunghezza dei contratti è di 29 mesi mentre il valore massimo osservato è 72 e il minimo 1. 
+
+Possiamo farci anche un'idea grafica di questi valori plottando il boxplot della distribuzione. 
+
+```{r}
+boxplot(telco$Tenure)
+```
+
+Per quanto riguarda la variabile qualitativa **ChurnLabel** possiamo usare il comando *table*. 
+
+```{r}
+table(telco$ChurnLabel)
+```
+
+Vediamo che i nostri dati sono sbilanciati, per ogni tipologia abbiamo un numero di clienti molto diverso: 5163 clienti non abbandonano l'azienda telefonica, mentre 1869 hanno abbandonato il servizio.
+
+Possiamo fare un grafico in cui possiamo vedere graficamente anche la collocazione dei clienti geograficamente, distinguendo tra churn e clienti fedeli.
+
+```{r}
+
+col_churn <- ifelse(telco$ChurnLabel == "Yes", "black",adjustcolor("lightblue", alpha.f = 0.3))
+plot(telco$Longitude, telco$Latitude, col = col_churn, pch = 16,xlab = "Longitudine",ylab = "Latitudine",main = "Mappa geografica dei clienti")
+```
+
+### Analisi Bivariata
+
+Lo scopo di questo lavoro è andare a vedere se è possibile determinare la tipologia di cliente semplicemente partendo dai dati che raccogliamo su alcune caratteristiche dei contratti e del cliente. Prima di costruire un modello che ci permetta di rispondere a questa domanda andiamo a verificare *empiricamente* se potrebbe esserci una differenza nella durata del contratto al variare della tipologia di cliente. Per fare questo possiamo studiare dei boxplot condizionati. 
+
+Usiamo il comando boxplot però nel seguente modo, dove la variabile dopo la ~ indica la variabile rispetto a cui condizioniamo. 
+
+```{r}
+boxplot(Tenure ~ ChurnLabel, data = telco)
+```
+
+```{r}
+boxplot(AvgMonthlyGBDownload ~ ChurnLabel, data = telco)
+```
+
+```{r}
+boxplot(TotalCharges ~ ChurnLabel, data = telco)
+```
+
+```{r}
+boxplot(MonthlyCharges ~ ChurnLabel, data = telco)
+```
+
+Non è facile capire da questi grafici quali caratteristiche sono più specifiche di una certa tipologia di cliente. Però quello che possiamo vedere ad occhio è che i "nuovi" clienti tendono ad essere più inclini ad abbandonare il servizio. La struttura dei boxplot cambia infatti al variare del tipo di cliente. Notiamo anche che tendenzialmente non ci sono grandi differente nella quantità di GB consumati da entrambe le tipologie di clienti (quindi la "qualità" del servizio non è una delle potenziali ragioni per abbandonare la compagnia telefonica?)
+
+Infine, osserviamo due grafici diversi tra di loro. Il primo studia la relazione tra TotalCharges e ChurnLabel: per i clienti che abbandonano il servizio notiamo valori più bassi di addebiti totali... ma abbiamo anche osservato che i nuovi clienti sono disposti a lasciare il servizio! Studiando invece la relazione tra MonthlyCharges e ChurnLabel: graficamente, sembra che i clienti che lasciano l'azienda sono quelli che tendenzialmente hanno addebiti mensili maggiori!
+
+# Alberi di classificazione 
+
+Vediamo ora il metodo di classificazione presentato nella lezione frontale del mattino. Parliamo degli **Alberi di Classificazione**. Gli alberi sono un metodo che permette di classificare delle osservazioni sulla base di una serie di variabili (covariate) sia quantitative che qualitative. Essi ci permettono quindi di costruire un *metodo per prevedere a quale classe l'osservazione appartiene*. 
+
+Utilizzeremo un dataset sul vino: **wine dataset** con lo scopo di classificare la qualità di un vino sulla base di alcune sue caratteristiche chimiche. 
+
+Il dataset lo si può importare dal seguente link: 
+
+```{r}
+wine.url <- "https://archive.ics.uci.edu/ml/machine-learning-databases/wine-quality/winequality-white.csv"
+
+wine <- read.csv(wine.url, header = TRUE, sep = ";")
+```
+
+Per prima cosa studiamo la struttura del dataset: 
+
+```{r}
+str(wine)
+```
+
+Il dataset è composto da 4898 osservazioni di 12 variabili. Le osservazioni sono diversi tipi di vino, mentre 11 delle 12 variabili rappresentano 11 caratteristiche di questi vini e la 12esima variabile *quality* è un giudizio assegnato da un esperto di vino. Il nostro obiettivo è costruire un albero di classificazione che ci permetta di giudicare la qualità del vino a partire dalle caratteristiche presenti nella sua composizione. 
+
+Per costruire l'albero ci serve richiamare le due seguenti librerie: 
+
+```{r}
+library(rpart)
+library(rpart.plot)
+```
+
+Per prima cosa dobbiamo trasformare la variabile *quality* in formato **factor** in modo che la funzione la legga come variabile target in maniera corretta. 
+
+```{r}
+wine$quality <- as.factor(ifelse(wine$quality < 6, 0, 1))
+```
+
+Proviamo a costruire un albero di classificazione con la sola variabile *alcohol*, dunque solamente in base alla gradazione alcolica del vino. 
+
+```{r}
+fit.tree <- rpart(quality ~ alcohol, data = wine)
+rpart.plot(fit.tree, type = 5, branch = 1, under = TRUE, extra=0, 
+           box.palette="Reds")
+```
+
+Valutiamo la bontà del modello tramite l'accuracy, per farlo importiamo la seguente libreria:
+
+```{r}
+library(caret)
+```
+
+Per caricare questa libreria, potrebbe esserci una *dipendenza*! In questo caso, dobbiamo aver prima scaricato il pacchetto *timechange*. Vediamo come si può installare
+```{r}
+install.packages("timechange", repos = "https://cran.mirror.garr.it/CRAN/")
+```
+
+Ok, adesso possiamo proseguire con la *matrice di confusione*:
+
+```{r}
+cm1 <- confusionMatrix(predict(fit.tree, type="class"), wine$quality)
+cm1$table
+```
+
+Sulla diagonale della matrice di confusione abbiamo le previsioni corrette
+
+```{r}
+diag(cm1$table)
+```
+
+Sommiamo tutti i valori per avere il numero di previsioni corrette
+
+```{r}
+sum(diag(cm1$table))
+```
+
+Il numero assoluto ci serve a poco, per questo calcoliamo direttamente la percentuale di osservazioni classificate correttamente
+
+```{r}
+accuracy1 <- sum(diag(cm1$table)) / sum(cm1$table)
+accuracy1
+```
+
+Il 70% circa dei vini viene classificato in maniera corretta, è un risultato poco soddisfacente, ma prevedibile dal momento che stiamo utilizzando una sola variabile per prevedere. 
+
+
+```{r}
+cols <- ifelse(wine$quality==0, "blue", "red")
+
+# vediamo che rispetto ad una singola variabile, ? difficile distinguere tra
+# le due classi, ovvero tra vini di buona e cattiva qualit?
+plot(wine$density, wine$alcohol, col=cols, pch=20, 
+     ylab="Alcohol", xlab="Densita'")
+legend("bottomright", c("bad quality", "good quality"), pch=20, col=c("blue", "red"), bty="n")
+
+```
+
+Proviamo ora a classificare il vino tenendo conto di un'altra variabile: *volatile.acidity*
+
+```{r}
+fit.tree.2v <- rpart(quality ~ alcohol + volatile.acidity, data=wine)
+rpart.plot(fit.tree.2v, type = 5, clip.right.labs = TRUE, branch = 1, under = TRUE, extra=0)
+```
+
+Vediamo che l'albero ottenuto è più complesso (ha più rami e più foglie), proviamo a vedere come si comporta in termini di accuracy.
+
+```{r}
+cm2 <- confusionMatrix(predict(fit.tree.2v, type="class"), wine$quality)
+cm2$table 
+accuracy2 <- sum(diag(cm2$table)) / sum(cm2$table)
+accuracy2
+```
+
+Abbiamo un'accuracy del 74%, sembra migliorare dunque il nostro modello. Proviamo ora con tutte le variabili:
+
+```{r}
+fit.tree.3v <- rpart(quality ~ ., data=wine)
+rpart.plot(fit.tree.3v, type = 5, clip.right.labs = TRUE, branch = 1, under = TRUE, extra=0)
+```
+
+```{r}
+cm3 <- confusionMatrix(predict(fit.tree.3v, type="class"),wine$quality)
+cm3$table
+accuracy3 <- sum(diag(cm3$table)) / sum(cm3$table)
+accuracy3
+```
+
+L'accuracy sembra migliorare ancora di più, tuttavia non è così più alta rispetto al modello con due sole variabili. Ha senso tenerle tutte quante? Valutiamo la loro importanza
+
+```{r}
+barplot(fit.tree.3v$variable.importance, col = 10)
+```
+
+Costruiamo un albero con solo le prime 3 variabili più importanti.
+
+
+```{r}
+fit.tree.4v <- rpart(quality ~ alcohol + density + volatile.acidity, data=wine)
+rpart.plot(fit.tree.4v, type = 5, clip.right.labs = TRUE, branch = 1, under = TRUE, extra=0)
+```
+
+
+```{r}
+cm4 <- confusionMatrix(predict(fit.tree.4v, type="class"),wine$quality)
+cm4$table
+accuracy3 <- sum(diag(cm4$table)) / sum(cm4$table)
+accuracy3
+```
+
+L'accuracy è praticamente la stessa che otteniamo con tutte le variabili, abbiamo però un modello più parsimonioso. Di solito è infatti buona norma a parità di accuracy scegliere il modello più parsimonioso. 
+
+
+
